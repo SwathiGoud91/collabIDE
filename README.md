@@ -80,3 +80,5 @@ CollabIDE is engineered for high availability. The backend system features a sta
 Cloud Mode: If a valid DATABASE_URL is detected, Drizzle ORM writes all workspaces, users, and objects permanently to the serverless Neon PostgreSQL cloud.
 
 Fallback Mode: If the cloud link is missing or timed out, the built-in SQL emulator handles transaction arrays completely inside safe server-side memory buffers, rendering zero application crashes.
+
+
