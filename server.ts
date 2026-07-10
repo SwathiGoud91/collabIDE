@@ -85,13 +85,46 @@ async function startServer() {
   // Automatically run database migrations/schema push on startup if database is configured
   const connectionString = process.env.DATABASE_URL || process.env.SQL_DATABASE_URL;
   if (connectionString) {
+    console.log("Database connection detected. Running database schema push automatically...");
+    const { execSync } = await import("child_process");
+    let success = false;
+
+    // Redundant Fallback Method 1: Using local npm script
     try {
-      console.log("Database connection detected. Running database schema push automatically...");
-      const { execSync } = await import("child_process");
-      execSync("npx drizzle-kit push --config=src/db/drizzle.config.ts", { stdio: "inherit" });
-      console.log("Database schema pushed successfully!");
+      console.log("Attempting schema push via 'npm run db:push'...");
+      execSync("npm run db:push", { stdio: "inherit" });
+      console.log("Database schema pushed successfully via npm script!");
+      success = true;
     } catch (err: any) {
-      console.error("Failed to automatically push database schema on startup:", err.message || err);
+      console.warn("Schema push via 'npm run db:push' failed:", err.message || err);
+    }
+
+    // Redundant Fallback Method 2: Direct local node execution of drizzle-kit binary
+    if (!success) {
+      try {
+        console.log("Attempting direct schema push via local drizzle-kit binary...");
+        execSync("node node_modules/drizzle-kit/bin.cjs push --config=src/db/drizzle.config.ts", { stdio: "inherit" });
+        console.log("Database schema pushed successfully via local binary!");
+        success = true;
+      } catch (err: any) {
+        console.warn("Schema push via local drizzle-kit binary failed:", err.message || err);
+      }
+    }
+
+    // Redundant Fallback Method 3: Standard npx execution
+    if (!success) {
+      try {
+        console.log("Attempting schema push via 'npx drizzle-kit push'...");
+        execSync("npx drizzle-kit push --config=src/db/drizzle.config.ts", { stdio: "inherit" });
+        console.log("Database schema pushed successfully via npx!");
+        success = true;
+      } catch (err: any) {
+        console.error("Schema push via npx failed:", err.message || err);
+      }
+    }
+
+    if (!success) {
+      console.error("CRITICAL: All database schema push attempts failed. Tables may be missing.");
     }
   } else {
     console.log("No external database URL detected. Running with in-memory SQLite/fallback mode.");
