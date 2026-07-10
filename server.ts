@@ -1,3 +1,4 @@
+import "dotenv/config";
 import express, { Response, NextFunction } from "express";
 import { createServer as createHttpServer } from "http";
 import path from "path";
