@@ -1,0 +1,6 @@
+{
+  "name": "collabIDE",
+  "description": "collabIDE: A real-time collaborative development environment and planning board built with React, Express, PostgreSQL, Socket.io, and Gemini AI Copilot.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
