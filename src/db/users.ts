@@ -28,8 +28,20 @@ export async function getOrCreateUser(
       .returning();
 
     return result[0];
-  } catch (error) {
+  } catch (error: any) {
     console.error("Database user upsert failed:", error);
+
+    // If it's a connection refused / timeout error, do not attempt fallback query
+    const isConnError = 
+      error.code === "ECONNREFUSED" || 
+      error.message?.includes("ECONNREFUSED") ||
+      error.message?.includes("timeout") ||
+      error.message?.includes("Pool is closed");
+
+    if (isConnError) {
+      throw error;
+    }
+
     // If there is any concurrency conflict, try a simple select fallback
     try {
       const existing = await db

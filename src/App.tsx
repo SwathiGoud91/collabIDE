@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 export default function App() {
-  const { dbUser, loading: authLoading, signInWithGoogle } = useAuth();
+  const { dbUser, loading: authLoading, signInWithGoogle, dbOffline } = useAuth();
   const { joinBoard, leaveBoard, socket, connected } = useSocket();
 
   // Selected State
@@ -202,6 +202,92 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-4">
         <Loader2 className="animate-spin h-8 w-8 text-blue-600" />
         <span className="text-xs font-semibold text-slate-400 tracking-wide">Syncing authenticated session...</span>
+      </div>
+    );
+  }
+
+  // Database Offline Assistant Screen
+  if (dbOffline) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-6 py-12 select-none relative overflow-hidden">
+        {/* Subtle decorative circles */}
+        <div className="absolute top-1/4 left-1/4 h-96 w-96 rounded-full bg-red-50/70 blur-3xl -z-10 pointer-events-none" />
+        <div className="absolute bottom-1/4 right-1/4 h-96 w-96 rounded-full bg-slate-100/50 blur-3xl -z-10 pointer-events-none" />
+
+        <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-xl p-8 space-y-6 relative">
+          <div className="space-y-2 text-center">
+            <div className="h-12 w-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-extrabold text-lg mx-auto">
+              ⚠️
+            </div>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+              Database Connection Required
+            </h1>
+            <p className="text-xs text-slate-500 leading-relaxed max-w-md mx-auto">
+              CollabIDE is a full-stack real-time workspace. Since it is currently deployed to Render, you need to connect an external PostgreSQL database.
+            </p>
+          </div>
+
+          <div className="border-t border-slate-100 pt-6 space-y-4">
+            <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">How to connect your database (Free & Easy):</h3>
+            
+            <div className="space-y-4">
+              <div className="flex gap-3.5 items-start">
+                <span className="h-5 w-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-800">Create a Free PostgreSQL Database</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Go to your <strong className="text-slate-700">Render Dashboard</strong>, click <strong className="text-slate-700">New +</strong> and select <strong className="text-slate-700">PostgreSQL</strong>. Name it <code className="bg-slate-100 px-1 py-0.5 rounded text-red-600 font-mono text-[10px]">collabide-db</code> and click Create.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3.5 items-start">
+                <span className="h-5 w-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-800">Copy the External Database URL</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Once created, scroll down to the "Connections" section of your database page on Render and copy the <strong className="text-slate-700">External Database URL</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3.5 items-start">
+                <span className="h-5 w-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-800">Configure Render Environment Settings</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Go to your <strong className="text-slate-700">Render Web Service</strong> settings, click the <strong className="text-slate-700">Environment</strong> tab, add a new environment variable named <code className="bg-slate-100 px-1.5 py-0.5 rounded text-blue-600 font-mono text-[10px]">DATABASE_URL</code>, and paste your external database URL.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex gap-3.5 items-start">
+                <span className="h-5 w-5 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-800">Save and Deploy</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Click <strong className="text-slate-700">Save Changes</strong> on Render. Render will automatically redeploy your Web Service, and CollabIDE will connect successfully!
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-100 pt-5 flex justify-end gap-3">
+            <button 
+              onClick={() => window.open("https://dashboard.render.com", "_blank")}
+              className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors cursor-pointer"
+            >
+              Open Render Dashboard
+            </button>
+            <button 
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition-colors cursor-pointer"
+            >
+              Check Connection Again
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

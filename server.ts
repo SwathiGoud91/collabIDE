@@ -82,6 +82,21 @@ import {
 } from "./src/controllers/ai.ts";
 
 async function startServer() {
+  // Automatically run database migrations/schema push on startup if database is configured
+  const connectionString = process.env.DATABASE_URL || process.env.SQL_DATABASE_URL;
+  if (connectionString) {
+    try {
+      console.log("Database connection detected. Running database schema push automatically...");
+      const { execSync } = await import("child_process");
+      execSync("npx drizzle-kit push --config=src/db/drizzle.config.ts", { stdio: "inherit" });
+      console.log("Database schema pushed successfully!");
+    } catch (err: any) {
+      console.error("Failed to automatically push database schema on startup:", err.message || err);
+    }
+  } else {
+    console.log("No external database URL detected. Running with in-memory SQLite/fallback mode.");
+  }
+
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 

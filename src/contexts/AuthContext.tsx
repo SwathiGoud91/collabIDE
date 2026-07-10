@@ -13,6 +13,7 @@ interface AuthContextType {
   firebaseUser: FirebaseUser | null;
   dbUser: User | null;
   loading: boolean;
+  dbOffline: boolean;
   signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -24,15 +25,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [dbUser, setDbUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [dbOffline, setDbOffline] = useState(false);
 
   const fetchProfile = async () => {
     try {
+      setDbOffline(false);
       const response = await api.get("/users/profile");
       if (response.data?.success) {
         setDbUser(response.data.data);
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error fetching database profile:", err);
+      if (
+        err.response?.status === 503 ||
+        err.response?.data?.error === "DATABASE_OFFLINE"
+      ) {
+        setDbOffline(true);
+      }
     }
   };
 
@@ -44,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await fetchProfile();
       } else {
         setDbUser(null);
+        setDbOffline(false);
       }
       setLoading(false);
     });
@@ -88,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         firebaseUser,
         dbUser,
         loading,
+        dbOffline,
         signInWithGoogle,
         signOut,
         refreshProfile,

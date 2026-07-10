@@ -9,6 +9,7 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "db:push": "drizzle-kit push --config=src/db/drizzle.config.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
