@@ -148,10 +148,11 @@ export default function IDEWorkspace({ boardId, onRefreshProject }: IDEWorkspace
   // ==========================================
 
   const handleOpenFile = async (file: File) => {
-    // Check if tab already exists
-    if (!openTabs.some((t) => t.id === file.id)) {
-      setOpenTabs((prev) => [...prev, file]);
-    }
+    // Check if tab already exists using safe functional updates
+    setOpenTabs((prev) => {
+      if (prev.some((t) => t.id === file.id)) return prev;
+      return [...prev, file];
+    });
     
     setActiveFile(file);
     setEditorValue(file.content);

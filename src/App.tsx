@@ -186,8 +186,13 @@ export default function App() {
   const handleLogin = async () => {
     try {
       await signInWithGoogle();
-    } catch (err) {
-      alert("Sign in failed. Ensure popups are enabled.");
+    } catch (err: any) {
+      console.error("Login failed:", err);
+      if (err?.code === "auth/unauthorized-domain") {
+        alert(`Sign in failed:\n\nThe domain "${window.location.hostname}" is not authorized in your Firebase Project.\n\nTo fix this, go to your Firebase Console -> Authentication -> Settings -> Authorized Domains, and add "${window.location.hostname}" to the list!`);
+      } else {
+        alert(`Sign in failed: ${err?.message || "Ensure popups are enabled and try again."}`);
+      }
     }
   };
 
