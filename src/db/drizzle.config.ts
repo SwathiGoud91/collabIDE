@@ -15,8 +15,10 @@ const config: any = {
 };
 
 if (connectionString) {
+  const useSsl = connectionString.includes("render.com") || process.env.NODE_ENV === "production";
   config.dbCredentials = {
     url: connectionString,
+    ssl: useSsl ? { rejectUnauthorized: false } : undefined,
   };
 } else {
   const sqlHost = process.env.SQL_HOST;

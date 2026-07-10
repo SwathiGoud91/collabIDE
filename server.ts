@@ -130,6 +130,25 @@ async function startServer() {
     console.log("No external database URL detected. Running with in-memory SQLite/fallback mode.");
   }
 
+  // Automatically check and install JDK, gcc, g++ on server container startup (runs asynchronously)
+  (async () => {
+    const { exec } = await import("child_process");
+    exec("which javac gcc g++", (err) => {
+      if (err) {
+        console.log("Compilers missing. Automatically installing JDK and C/C++ compilers in the background...");
+        exec("DEBIAN_FRONTEND=noninteractive apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --force-confold --no-install-recommends openjdk-17-jdk-headless gcc g++", (installErr) => {
+          if (installErr) {
+            console.error("Failed to automatically install compilers:", installErr.message);
+          } else {
+            console.log("JDK, gcc, and g++ installed successfully inside the server container!");
+          }
+        });
+      } else {
+        console.log("Compilers (JDK, gcc, g++) are already available in the container.");
+      }
+    });
+  })();
+
   const app = express();
   const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
 
